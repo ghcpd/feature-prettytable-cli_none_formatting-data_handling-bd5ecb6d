@@ -2093,19 +2093,27 @@ class PrettyTable:
     ##############################
 
     def _format_value(self, field: str, value: Any) -> str:
-        # Handle None values with none_format early for consistent formatting
-        if value is None:
-            none_val = self._none_format.get(field)
-            if none_val is not None:
-                return none_val
+        # Keep none_format compatible with both actual None values and cells that
+        # stringify to "None" (for example, CSV-imported placeholders).
+        none_val = self._none_format.get(field)
+        if none_val is not None and value is None:
+            return none_val
 
-        if isinstance(value, int) and not isinstance(value, bool) and field in self._int_format:
-            return (f"%{self._int_format[field]}d") % value
+        if (
+            isinstance(value, int)
+            and not isinstance(value, bool)
+            and field in self._int_format
+        ):
+            formatted_value = (f"%{self._int_format[field]}d") % value
         elif isinstance(value, float) and field in self._float_format:
-            return (f"%{self._float_format[field]}f") % value
+            formatted_value = (f"%{self._float_format[field]}f") % value
+        else:
+            formatter = self._custom_format.get(field, (lambda f, v: str(v)))
+            formatted_value = formatter(field, value)
 
-        formatter = self._custom_format.get(field, (lambda f, v: str(v)))
-        return formatter(field, value)
+        if none_val is not None and formatted_value == "None":
+            return none_val
+        return formatted_value
 
     def _compute_table_width(self, options) -> int:
         if options["vrules"] == VRuleStyle.FRAME:
