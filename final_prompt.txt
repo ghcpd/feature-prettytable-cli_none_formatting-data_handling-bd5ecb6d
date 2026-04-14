@@ -1,0 +1,56 @@
+You are an expert software engineer working in a repository to fix a reported issue.
+
+Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+
+## Repository
+- Repo: jazzband/prettytable
+- Local repo: /tmp/bugbash_feature-prettytable-cli_none_formatting-data_handling-bd5ecb6d_gpt-5.4_qimrv3rk/repo  (read & edit files here)
+- Docker container: bugbash-57d9c7b5  (test here, repo mounted at /repo)
+
+## Problem Statement
+After upgrading prettytable, the `none_format` option seems to have partially stopped working. I have data coming from a CSV export where missing values are represented as the text "None", and I've been using `none_format` set to "N/A" to clean those up in my tables. It used to replace all the None-looking cells with my custom placeholder, but now it only works for some of them — some cells still display "None" while others correctly show "N/A".
+
+Here's roughly what I'm doing:
+
+```python
+from prettytable import PrettyTable
+
+t = PrettyTable(["Name", "Score", "Comment"], none_format="N/A")
+t.add_row(["Alice", None, "None"])
+print(t)
+```
+
+The Score column correctly shows N/A, but the Comment column still shows "None" in the output even though I set none_format. I'm pretty sure both of these used to get replaced in the previous version.
+
+This is breaking my automated reports — downstream tools parse the table output and they treat "None" and "N/A" differently. I need all missing values to be consistently replaced.
+
+I'm on Python 3.11, running on Ubuntu. Not sure if maybe something changed with how Python handles NoneType vs string comparisons in newer versions? Or maybe there was a formatting refactor that missed this case?
+
+Would really appreciate a fix since this is blocking my reporting pipeline.
+
+## Setup (if needed)
+```bash
+docker exec bugbash-57d9c7b5 bash -c "cd /repo && pip install -e ."
+```
+
+## Testing
+Files are bind-mounted — edits in /tmp/bugbash_feature-prettytable-cli_none_formatting-data_handling-bd5ecb6d_gpt-5.4_qimrv3rk/repo are immediately visible
+in the container. No sync step is needed.
+```bash
+docker exec bugbash-57d9c7b5 bash -c "cd /repo && python3 -m pytest tests/test_prettytable.py::TestNoneOption::test_replace_none_all -xvs"
+```
+
+## Workflow
+1. **Explore**: Read and explore the source code at /tmp/bugbash_feature-prettytable-cli_none_formatting-data_handling-bd5ecb6d_gpt-5.4_qimrv3rk/repo.
+   Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+2. **Root Cause**: Analyze the problem statement to identify the root cause.
+3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_feature-prettytable-cli_none_formatting-data_handling-bd5ecb6d_gpt-5.4_qimrv3rk/repo.
+4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+   docker exec bugbash-57d9c7b5 bash -c "cd /repo && python3 -m pytest tests/test_prettytable.py::TestNoneOption::test_replace_none_all -xvs"
+5. **Iterate** until all tests pass.
+6. **Final Patch**: Run `cd /tmp/bugbash_feature-prettytable-cli_none_formatting-data_handling-bd5ecb6d_gpt-5.4_qimrv3rk/repo && git diff` to output the final patch.
+
+IMPORTANT:
+- Only modify files necessary to fix the bug.
+- Do NOT refactor or change unrelated code.
+- Ensure ALL existing tests still pass.
