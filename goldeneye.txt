@@ -1,0 +1,1060 @@
+# 🤖 Copilot CLI Session
+
+> [!NOTE]
+> - **Session ID:** `67b1855f-5c1b-4a7e-afef-f20771cba98a`  
+> - **Started:** 4/14/2026, 11:07:22 AM  
+> - **Duration:** 1m 30s  
+> - **Exported:** 4/14/2026, 11:08:52 AM  
+
+---
+
+<sub>⏱️ 1s</sub>
+
+### 👤 User
+
+Read the file /tmp/prompt_1a2eb0fc.txt for your full task instructions. Follow them precisely.
+
+---
+
+<sub>⏱️ 5s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/prompt_1a2eb0fc.txt.**
+
+/tmp/prompt_1a2eb0fc.txt
+
+<details>
+<summary>57 lines</summary>
+
+````
+1. You are an expert software engineer working in a repository to fix a reported issue.
+2. 
+3. Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+4. 
+5. ## Repository
+6. - Repo: jazzband/prettytable
+7. - Local repo: /tmp/bugbash_feature-prettytable-cli_none_formatting-data_handling-bd5ecb6d_goldeneye_ep_8wq18/repo  (read & edit files here)
+8. - Docker container: bugbash-b8c43044  (test here, repo mounted at /repo)
+9. 
+10. ## Problem Statement
+11. After upgrading prettytable, the `none_format` option seems to have partially stopped working. I have data coming from a CSV export where missing values are represented as the text "None", and I've been using `none_format` set to "N/A" to clean those up in my tables. It used to replace all the None-looking cells with my custom placeholder, but now it only works for some of them — some cells still display "None" while others correctly show "N/A".
+12. 
+13. Here's roughly what I'm doing:
+14. 
+15. ```python
+16. from prettytable import PrettyTable
+17. 
+18. t = PrettyTable(["Name", "Score", "Comment"], none_format="N/A")
+19. t.add_row(["Alice", None, "None"])
+20. print(t)
+21. ```
+22. 
+23. The Score column correctly shows N/A, but the Comment column still shows "None" in the output even though I set none_format. I'm pretty sure both of these used to get replaced in the previous version.
+24. 
+25. This is breaking my automated reports — downstream tools parse the table output and they treat "None" and "N/A" differently. I need all missing values to be consistently replaced.
+26. 
+27. I'm on Python 3.11, running on Ubuntu. Not sure if maybe something changed with how Python handles NoneType vs string comparisons in newer versions? Or maybe there was a formatting refactor that missed this case?
+28. 
+29. Would really appreciate a fix since this is blocking my reporting pipeline.
+30. 
+31. ## Setup (if needed)
+32. ```bash
+33. docker exec bugbash-b8c43044 bash -c "cd /repo && pip install -e ."
+34. ```
+35. 
+36. ## Testing
+37. Files are bind-mounted — edits in /tmp/bugbash_feature-prettytable-cli_none_formatting-data_handling-bd5ecb6d_goldeneye_ep_8wq18/repo are immediately visible
+38. in the container. No sync step is needed.
+39. ```bash
+40. docker exec bugbash-b8c43044 bash -c "cd /repo && python3 -m pytest tests/test_prettytable.py::TestNoneOption::test_replace_none_all -xvs"
+41. ```
+42. 
+43. ## Workflow
+44. 1. **Explore**: Read and explore the source code at /tmp/bugbash_feature-prettytable-cli_none_formatting-data_handling-bd5ecb6d_goldeneye_ep_8wq18/repo.
+45.    Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+46. 2. **Root Cause**: Analyze the problem statement to identify the root cause.
+47. 3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_feature-prettytable-cli_none_formatting-data_handling-bd5ecb6d_goldeneye_ep_8wq18/repo.
+48. 4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+49.    docker exec bugbash-b8c43044 bash -c "cd /repo && python3 -m pytest tests/test_prettytable.py::TestNoneOption::test_replace_none_all -xvs"
+50. 5. **Iterate** until all tests pass.
+51. 6. **Final Patch**: Run `cd /tmp/bugbash_feature-prettytable-cli_none_formatting-data_handling-bd5ecb6d_goldeneye_ep_8wq18/repo && git diff` to output the final patch.
+52. 
+53. IMPORTANT:
+54. - Only modify files necessary to fix the bug.
+55. - Do NOT refactor or change unrelated code.
+56. - Ensure ALL existing tests still pass.
+57.
+````
+
+</details>
+
+
+---
+
+<sub>⏱️ 15s</sub>
+
+### 💬 Copilot
+
+I’m tracing the formatting path now and will patch the smallest place that restores consistent `none_format` behavior.
+
+---
+
+<sub>⏱️ 15s</sub>
+
+### ✅ `rg`
+
+**/tmp/bugbash_feature-prettytable-cli_none_formatting-data_handling-bd5ecb6d_goldeneye_ep_8wq18/repo/src**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "pattern": "none_format|NoneType|None",
+  "path": "/tmp/bugbash_feature-prettytable-cli_none_formatting-data_handling-bd5ecb6d_goldeneye_ep_8wq18/repo/src",
+  "output_mode": "content",
+  "glob": "*.py",
+  "-n": true,
+  "head_limit": 200
+}
+```
+
+</details>
+
+<details>
+<summary>6 lines</summary>
+
+```
+Output too large to read at once (38.6 KB). Saved to: /tmp/copilot-tool-output-1776164858063-86c6wy.txt
+Consider using tools like grep (for searching), head/tail (for viewing start/end), view with view_range (for specific sections), or jq (for JSON) to examine portions of the output.
+
+Preview (first 500 chars):
+/tmp/bugbash_feature-prettytable-cli_none_formatting-data_handling-bd5ecb6d_goldeneye_ep_8wq18/repo/src/prettytable/colortable.py:39:    ) -> None:
+/tmp/bugbash_feature-prettytable-cli_none_formatting-data_handling-bd5ecb6d_goldeneye_ep_8wq18/repo/src/prettytable/colortable.py:112:    def __init__(self, field_names: Sequence[str] | None = None, **kwargs) -> None:
+/tmp/bugbash_feature-prettytable-cli_none_formatting-data_handling-bd5ecb6d_goldeneye_ep_8wq18/repo/src/prettytable/colortable.py:123:
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 16s</sub>
+
+### ✅ `bash`
+
+**Check worktree status**
+
+$ cd /tmp/bugbash_feature-prettytable-cli_none_formatting-data_handling-bd5ecb6d_goldeneye_ep_8wq18/repo && git --no-pager status --short
+
+```
+?? final_prompt.txt
+<exited with exit code 0>
+```
+
+
+---
+
+<sub>⏱️ 21s</sub>
+
+### ✅ `rg`
+
+**/tmp/bugbash_feature-prettytable-cli_none_formatting-data_handling-bd5ecb6d_goldeneye_ep_8wq18/repo/src**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "pattern": "none_format",
+  "path": "/tmp/bugbash_feature-prettytable-cli_none_formatting-data_handling-bd5ecb6d_goldeneye_ep_8wq18/repo/src",
+  "output_mode": "content",
+  "glob": "*.py",
+  "-n": true,
+  "-C": 4,
+  "head_limit": 200
+}
+```
+
+</details>
+
+<details>
+<summary>6 lines</summary>
+
+```
+Output too large to read at once (20.5 KB). Saved to: /tmp/copilot-tool-output-1776164863803-lalnx7.txt
+Consider using tools like grep (for searching), head/tail (for viewing start/end), view with view_range (for specific sections), or jq (for JSON) to examine portions of the output.
+
+Preview (first 500 chars):
+/tmp/bugbash_feature-prettytable-cli_none_formatting-data_handling-bd5ecb6d_goldeneye_ep_8wq18/repo/src/prettytable/prettytable.py-175-    align: dict[str, AlignType]
+/tmp/bugbash_feature-prettytable-cli_none_formatting-data_handling-bd5ecb6d_goldeneye_ep_8wq18/repo/src/prettytable/prettytable.py-176-    valign: dict[str, VAlignType]
+/tmp/bugbash_feature-prettytable-cli_none_formatting-data_handling-bd5ecb6d_goldeneye_ep_8wq18/repo/src/prettytable/prettytable.py-177-    min_width: int | dict[str
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 21s</sub>
+
+### ✅ `glob`
+
+**/tmp/bugbash_feature-prettytable-cli_none_formatting-data_handling-bd5ecb6d_goldeneye_ep_8wq18/repo/src/prettytable**
+
+"**/*.py" in /tmp/bugbash_feature-prettytable-cli_none_formatting-data_handling-bd5ecb6d_goldeneye_ep_8wq18/repo/src/prettytable
+
+```
+/tmp/bugbash_feature-prettytable-cli_none_formatting-data_handling-bd5ecb6d_goldeneye_ep_8wq18/repo/src/prettytable/__init__.py
+/tmp/bugbash_feature-prettytable-cli_none_formatting-data_handling-bd5ecb6d_goldeneye_ep_8wq18/repo/src/prettytable/colortable.py
+/tmp/bugbash_feature-prettytable-cli_none_formatting-data_handling-bd5ecb6d_goldeneye_ep_8wq18/repo/src/prettytable/_version.py
+/tmp/bugbash_feature-prettytable-cli_none_formatting-data_handling-bd5ecb6d_goldeneye_ep_8wq18/repo/src/prettytable/__main__.py
+/tmp/bugbash_feature-prettytable-cli_none_formatting-data_handling-bd5ecb6d_goldeneye_ep_8wq18/repo/src/prettytable/prettytable.py
+```
+
+
+---
+
+<sub>⏱️ 25s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-prettytable-cli_none_formatting-data_handling-bd5ecb6d_goldeneye_ep_8wq18/repo/src/prettytable/prettytable.py.**
+
+/tmp/bugbash_feature-prettytable-cli_none_formatting-data_handling-bd5ecb6d_goldeneye_ep_8wq18/repo/src/prettytable/prettytable.py (lines 1-260)
+
+<details>
+<summary>260 lines</summary>
+
+```
+1. # Copyright (c) 2009-2014, Luke Maurits <luke@maurits.id.au>
+2. # All rights reserved.
+3. # With contributions from:
+4. #  * Chris Clark
+5. #  * Klein Stephane
+6. #  * John Filleau
+7. #  * Vladimir Vrzić
+8. #
+9. # Redistribution and use in source and binary forms, with or without
+10. # modification, are permitted provided that the following conditions are met:
+11. #
+12. # * Redistributions of source code must retain the above copyright notice,
+13. #   this list of conditions and the following disclaimer.
+14. # * Redistributions in binary form must reproduce the above copyright notice,
+15. #   this list of conditions and the following disclaimer in the documentation
+16. #   and/or other materials provided with the distribution.
+17. # * The name of the author may not be used to endorse or promote products
+18. #   derived from this software without specific prior written permission.
+19. #
+20. # THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+21. # AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+22. # IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
+23. # ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE
+24. # LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
+25. # CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
+26. # SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS
+27. # INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN
+28. # CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
+29. # ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
+30. # POSSIBILITY OF SUCH DAMAGE.
+31. 
+32. from __future__ import annotations
+33. 
+34. import io
+35. from enum import IntEnum
+36. from functools import lru_cache
+37. from typing import Any, Literal, TypedDict, cast
+38. 
+39. TYPE_CHECKING = False
+40. if TYPE_CHECKING:
+41.     from collections.abc import Callable, Mapping, Sequence
+42.     from typing import Final, TypeAlias
+43. 
+44.     from _typeshed import SupportsRichComparison
+45.     from typing_extensions import Self
+46. 
+47. 
+48. class HRuleStyle(IntEnum):
+49.     FRAME = 0
+50.     ALL = 1
+51.     NONE = 2
+52.     HEADER = 3
+53. 
+54. 
+55. class VRuleStyle(IntEnum):
+56.     FRAME = 0
+57.     ALL = 1
+58.     NONE = 2
+59. 
+60. 
+61. class TableStyle(IntEnum):
+62.     DEFAULT = 10
+63.     MSWORD_FRIENDLY = 11
+64.     PLAIN_COLUMNS = 12
+65.     MARKDOWN = 13
+66.     ORGMODE = 14
+67.     DOUBLE_BORDER = 15
+68.     SINGLE_BORDER = 16
+69.     RST = 17
+70.     RANDOM = 20
+71. 
+72. 
+73. # keep for backwards compatibility
+74. _DEPRECATED_FRAME: Final = 0
+75. _DEPRECATED_ALL: Final = 1
+76. _DEPRECATED_NONE: Final = 2
+77. _DEPRECATED_HEADER: Final = 3
+78. _DEPRECATED_DEFAULT: Final = TableStyle.DEFAULT
+79. _DEPRECATED_MSWORD_FRIENDLY: Final = TableStyle.MSWORD_FRIENDLY
+80. _DEPRECATED_PLAIN_COLUMNS: Final = TableStyle.PLAIN_COLUMNS
+81. _DEPRECATED_MARKDOWN: Final = TableStyle.MARKDOWN
+82. _DEPRECATED_ORGMODE: Final = TableStyle.ORGMODE
+83. _DEPRECATED_DOUBLE_BORDER: Final = TableStyle.DOUBLE_BORDER
+84. _DEPRECATED_SINGLE_BORDER: Final = TableStyle.SINGLE_BORDER
+85. _DEPRECATED_RANDOM: Final = TableStyle.RANDOM
+86. # --------------------------------
+87. 
+88. BASE_ALIGN_VALUE: Final = "base_align_value"
+89. 
+90. RowType: TypeAlias = list[Any]
+91. AlignType: TypeAlias = Literal["l", "c", "r"]
+92. VAlignType: TypeAlias = Literal["t", "m", "b"]
+93. HeaderStyleType: TypeAlias = Literal["cap", "title", "upper", "lower"] | None
+94. 
+95. 
+96. class ObservableDict(dict[str, Any]):
+97.     """A dictionary that notifies a callback when items are set or changed.
+98. 
+99.     This dictionary subclass allows setting a callback function that will be
+100.     invoked whenever an item is set or its value changes. This is used to
+101.     maintain consistency between related format dictionaries.
+102.     """
+103. 
+104.     def __init__(self, *args, **kwargs):
+105.         """Initialize the observable dictionary.
+106. 
+107.         Arguments:
+108.             *args: Positional arguments passed to dict.__init__
+109.             **kwargs: Keyword arguments passed to dict.__init__
+110.         """
+111.         super().__init__(*args, **kwargs)
+112.         self.callback = None
+113. 
+114.     def __setitem__(self, key: str, value: Any):
+115.         """Set an item and trigger callback if value changed.
+116. 
+117.         Sets the item in the dictionary and calls the callback function
+118.         (if set) with the key, old value, and new value when the value
+119.         actually changes.
+120. 
+121.         Arguments:
+122.             key: The dictionary key
+123.             value: The new value to set
+124.         """
+125.         old_value = self.get(key)
+126.         if self.callback is not None and old_value != value:
+127.             self.callback(key, old_value, value)
+128.         super().__setitem__(key, value)
+129. 
+130. 
+131. class OptionsType(TypedDict):
+132.     title: str | None
+133.     start: int
+134.     end: int | None
+135.     fields: Sequence[str | None] | None
+136.     header: bool
+137.     use_header_width: bool
+138.     border: bool
+139.     preserve_internal_border: bool
+140.     sortby: str | None
+141.     reversesort: bool
+142.     sort_key: Callable[[RowType], SupportsRichComparison]
+143.     row_filter: Callable[[RowType], bool]
+144.     attributes: dict[str, str]
+145.     format: bool
+146.     hrules: HRuleStyle
+147.     vrules: VRuleStyle
+148.     int_format: str | dict[str, str] | None
+149.     float_format: str | dict[str, str] | None
+150.     custom_format: (
+151.         Callable[[str, Any], str] | dict[str, Callable[[str, Any], str]] | None
+152.     )
+153.     min_table_width: int | None
+154.     max_table_width: int | None
+155.     padding_width: int
+156.     left_padding_width: int | None
+157.     right_padding_width: int | None
+158.     vertical_char: str
+159.     horizontal_char: str
+160.     horizontal_align_char: str
+161.     header_horizontal_char: str | None
+162.     junction_char: str
+163.     header_style: HeaderStyleType
+164.     xhtml: bool
+165.     print_empty: bool
+166.     oldsortslice: bool
+167.     top_junction_char: str
+168.     bottom_junction_char: str
+169.     right_junction_char: str
+170.     left_junction_char: str
+171.     top_right_junction_char: str
+172.     top_left_junction_char: str
+173.     bottom_right_junction_char: str
+174.     bottom_left_junction_char: str
+175.     align: dict[str, AlignType]
+176.     valign: dict[str, VAlignType]
+177.     min_width: int | dict[str, int] | None
+178.     max_width: int | dict[str, int] | None
+179.     none_format: str | dict[str, str | None] | None
+180.     escape_header: bool
+181.     escape_data: bool
+182.     break_on_hyphens: bool
+183. 
+184. 
+185. @lru_cache
+186. def _get_size(text: str) -> tuple[int, int]:
+187.     lines = text.split("\n")
+188.     height = len(lines)
+189.     width = max(_str_block_width(line) for line in lines)
+190.     return width, height
+191. 
+192. 
+193. class PrettyTable:
+194.     _xhtml: bool
+195.     _align: dict[str, AlignType]
+196.     _valign: dict[str, VAlignType]
+197.     _min_width: dict[str, int]
+198.     _max_width: dict[str, int]
+199.     _min_table_width: int | None
+200.     _max_table_width: int | None
+201.     _fields: Sequence[str | None] | None
+202.     _title: str | None
+203.     _start: int
+204.     _end: int | None
+205.     _sortby: str | None
+206.     _reversesort: bool
+207.     _sort_key: Callable[[RowType], SupportsRichComparison]
+208.     _row_filter: Callable[[RowType], bool]
+209.     _header: bool
+210.     _use_header_width: bool
+211.     _header_style: HeaderStyleType
+212.     _border: bool
+213.     _preserve_internal_border: bool
+214.     _hrules: HRuleStyle
+215.     _vrules: VRuleStyle
+216.     _int_format: dict[str, str]
+217.     _float_format: dict[str, str]
+218.     _custom_format: dict[str, Callable[[str, Any], str]]
+219.     _padding_width: int
+220.     _left_padding_width: int | None
+221.     _right_padding_width: int | None
+222.     _vertical_char: str
+223.     _horizontal_char: str
+224.     _horizontal_align_char: str | None
+225.     _header_horizontal_char: str | None
+226.     _junction_char: str
+227.     _top_junction_char: str | None
+228.     _bottom_junction_char: str | None
+229.     _right_junction_char: str | None
+230.     _left_junction_char: str | None
+231.     _top_right_junction_char: str | None
+232.     _top_left_junction_char: str | None
+233.     _bottom_right_junction_char: str | None
+234.     _bottom_left_junction_char: str | None
+235.     _format: bool
+236.     _print_empty: bool
+237.     _oldsortslice: bool
+238.     _attributes: dict[str, str]
+239.     _escape_header: bool
+240.     _escape_data: bool
+241.     _style: TableStyle | None
+242.     orgmode: bool
+243.     _widths: list[int]
+244.     _hrule: str
+245.     _break_on_hyphens: bool
+246. 
+247.     def __init__(self, field_names: Sequence[str] | None = None, **kwargs) -> None:
+248.         """Return a new PrettyTable instance
+249. 
+250.         Arguments:
+251. 
+252.         encoding - Unicode encoding scheme used to decode any encoded input
+253.         title - optional table title
+254.         field_names - list or tuple of field names
+255.         fields - list or tuple of field names to include in displays
+256.         start - index of first data row to include in output
+257.         end - index of last data row to include in output PLUS ONE (list slice style)
+258.         header - print a header showing field names (True or False)
+259.         use_header_width - reflect width of header (True or False)
+260.         header_style - stylisation to apply to field names in header
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 25s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/copilot-tool-output-1776164863803-lalnx7.txt.**
+
+/tmp/copilot-tool-output-1776164863803-lalnx7.txt (lines 1-220)
+
+<details>
+<summary>130 lines</summary>
+
+```
+1. /tmp/bugbash_feature-prettytable-cli_none_formatting-data_handling-bd5ecb6d_goldeneye_ep_8wq18/repo/src/prettytable/prettytable.py-175-    align: dict[str, AlignType]
+2. /tmp/bugbash_feature-prettytable-cli_none_formatting-data_handling-bd5ecb6d_goldeneye_ep_8wq18/repo/src/prettytable/prettytable.py-176-    valign: dict[str, VAlignType]
+3. /tmp/bugbash_feature-prettytable-cli_none_formatting-data_handling-bd5ecb6d_goldeneye_ep_8wq18/repo/src/prettytable/prettytable.py-177-    min_width: int | dict[str, int] | None
+4. /tmp/bugbash_feature-prettytable-cli_none_formatting-data_handling-bd5ecb6d_goldeneye_ep_8wq18/repo/src/prettytable/prettytable.py-178-    max_width: int | dict[str, int] | None
+5. /tmp/bugbash_feature-prettytable-cli_none_formatting-data_handling-bd5ecb6d_goldeneye_ep_8wq18/repo/src/prettytable/prettytable.py:179:    none_format: str | dict[str, str | None] | None
+6. /tmp/bugbash_feature-prettytable-cli_none_formatting-data_handling-bd5ecb6d_goldeneye_ep_8wq18/repo/src/prettytable/prettytable.py-180-    escape_header: bool
+7. /tmp/bugbash_feature-prettytable-cli_none_formatting-data_handling-bd5ecb6d_goldeneye_ep_8wq18/repo/src/prettytable/prettytable.py-181-    escape_data: bool
+8. /tmp/bugbash_feature-prettytable-cli_none_formatting-data_handling-bd5ecb6d_goldeneye_ep_8wq18/repo/src/prettytable/prettytable.py-182-    break_on_hyphens: bool
+9. /tmp/bugbash_feature-prettytable-cli_none_formatting-data_handling-bd5ecb6d_goldeneye_ep_8wq18/repo/src/prettytable/prettytable.py-183-
+10. --
+11. /tmp/bugbash_feature-prettytable-cli_none_formatting-data_handling-bd5ecb6d_goldeneye_ep_8wq18/repo/src/prettytable/prettytable.py-357-            "align",
+12. /tmp/bugbash_feature-prettytable-cli_none_formatting-data_handling-bd5ecb6d_goldeneye_ep_8wq18/repo/src/prettytable/prettytable.py-358-            "valign",
+13. /tmp/bugbash_feature-prettytable-cli_none_formatting-data_handling-bd5ecb6d_goldeneye_ep_8wq18/repo/src/prettytable/prettytable.py-359-            "max_width",
+14. /tmp/bugbash_feature-prettytable-cli_none_formatting-data_handling-bd5ecb6d_goldeneye_ep_8wq18/repo/src/prettytable/prettytable.py-360-            "min_width",
+15. /tmp/bugbash_feature-prettytable-cli_none_formatting-data_handling-bd5ecb6d_goldeneye_ep_8wq18/repo/src/prettytable/prettytable.py:361:            "none_format",
+16. /tmp/bugbash_feature-prettytable-cli_none_formatting-data_handling-bd5ecb6d_goldeneye_ep_8wq18/repo/src/prettytable/prettytable.py-362-            "escape_header",
+17. /tmp/bugbash_feature-prettytable-cli_none_formatting-data_handling-bd5ecb6d_goldeneye_ep_8wq18/repo/src/prettytable/prettytable.py-363-            "escape_data",
+18. /tmp/bugbash_feature-prettytable-cli_none_formatting-data_handling-bd5ecb6d_goldeneye_ep_8wq18/repo/src/prettytable/prettytable.py-364-            "break_on_hyphens",
+19. /tmp/bugbash_feature-prettytable-cli_none_formatting-data_handling-bd5ecb6d_goldeneye_ep_8wq18/repo/src/prettytable/prettytable.py-365-        ]
+20. /tmp/bugbash_feature-prettytable-cli_none_formatting-data_handling-bd5ecb6d_goldeneye_ep_8wq18/repo/src/prettytable/prettytable.py-366-
+21. /tmp/bugbash_feature-prettytable-cli_none_formatting-data_handling-bd5ecb6d_goldeneye_ep_8wq18/repo/src/prettytable/prettytable.py:367:        self._none_format: dict[str, str | None] = ObservableDict()
+22. /tmp/bugbash_feature-prettytable-cli_none_formatting-data_handling-bd5ecb6d_goldeneye_ep_8wq18/repo/src/prettytable/prettytable.py:368:        self._none_format.callback = self._remove_custom_format_callback
+23. /tmp/bugbash_feature-prettytable-cli_none_formatting-data_handling-bd5ecb6d_goldeneye_ep_8wq18/repo/src/prettytable/prettytable.py-369-
+24. /tmp/bugbash_feature-prettytable-cli_none_formatting-data_handling-bd5ecb6d_goldeneye_ep_8wq18/repo/src/prettytable/prettytable.py-370-        self._int_format: dict[str, str | None] = ObservableDict()
+25. /tmp/bugbash_feature-prettytable-cli_none_formatting-data_handling-bd5ecb6d_goldeneye_ep_8wq18/repo/src/prettytable/prettytable.py-371-        self._int_format.callback = self._remove_custom_format_callback
+26. /tmp/bugbash_feature-prettytable-cli_none_formatting-data_handling-bd5ecb6d_goldeneye_ep_8wq18/repo/src/prettytable/prettytable.py-372-
+27. --
+28. /tmp/bugbash_feature-prettytable-cli_none_formatting-data_handling-bd5ecb6d_goldeneye_ep_8wq18/repo/src/prettytable/prettytable.py-495-            "min_width",
+29. /tmp/bugbash_feature-prettytable-cli_none_formatting-data_handling-bd5ecb6d_goldeneye_ep_8wq18/repo/src/prettytable/prettytable.py-496-            "int_format",
+30. /tmp/bugbash_feature-prettytable-cli_none_formatting-data_handling-bd5ecb6d_goldeneye_ep_8wq18/repo/src/prettytable/prettytable.py-497-            "float_format",
+31. /tmp/bugbash_feature-prettytable-cli_none_formatting-data_handling-bd5ecb6d_goldeneye_ep_8wq18/repo/src/prettytable/prettytable.py-498-            "custom_format",
+32. /tmp/bugbash_feature-prettytable-cli_none_formatting-data_handling-bd5ecb6d_goldeneye_ep_8wq18/repo/src/prettytable/prettytable.py:499:            "none_format",
+33. /tmp/bugbash_feature-prettytable-cli_none_formatting-data_handling-bd5ecb6d_goldeneye_ep_8wq18/repo/src/prettytable/prettytable.py-500-        ):
+34. /tmp/bugbash_feature-prettytable-cli_none_formatting-data_handling-bd5ecb6d_goldeneye_ep_8wq18/repo/src/prettytable/prettytable.py-501-            setattr(
+35. /tmp/bugbash_feature-prettytable-cli_none_formatting-data_handling-bd5ecb6d_goldeneye_ep_8wq18/repo/src/prettytable/prettytable.py-502-                self, attr, (self._kwargs[attr] or {}) if attr in self._kwargs else {}
+36. /tmp/bugbash_feature-prettytable-cli_none_formatting-data_handling-bd5ecb6d_goldeneye_ep_8wq18/repo/src/prettytable/prettytable.py-503-            )
+37. --
+38. /tmp/bugbash_feature-prettytable-cli_none_formatting-data_handling-bd5ecb6d_goldeneye_ep_8wq18/repo/src/prettytable/prettytable.py-563-
+39. /tmp/bugbash_feature-prettytable-cli_none_formatting-data_handling-bd5ecb6d_goldeneye_ep_8wq18/repo/src/prettytable/prettytable.py-564-    def _validate_option(self, option, val) -> None:
+40. /tmp/bugbash_feature-prettytable-cli_none_formatting-data_handling-bd5ecb6d_goldeneye_ep_8wq18/repo/src/prettytable/prettytable.py-565-        if option == "field_names":
+41. /tmp/bugbash_feature-prettytable-cli_none_formatting-data_handling-bd5ecb6d_goldeneye_ep_8wq18/repo/src/prettytable/prettytable.py-566-            self._validate_field_names(val)
+42. /tmp/bugbash_feature-prettytable-cli_none_formatting-data_handling-bd5ecb6d_goldeneye_ep_8wq18/repo/src/prettytable/prettytable.py:567:        elif option == "none_format":
+43. /tmp/bugbash_feature-prettytable-cli_none_formatting-data_handling-bd5ecb6d_goldeneye_ep_8wq18/repo/src/prettytable/prettytable.py:568:            self._validate_none_format(val)
+44. /tmp/bugbash_feature-prettytable-cli_none_formatting-data_handling-bd5ecb6d_goldeneye_ep_8wq18/repo/src/prettytable/prettytable.py-569-        elif option in (
+45. /tmp/bugbash_feature-prettytable-cli_none_formatting-data_handling-bd5ecb6d_goldeneye_ep_8wq18/repo/src/prettytable/prettytable.py-570-            "start",
+46. /tmp/bugbash_feature-prettytable-cli_none_formatting-data_handling-bd5ecb6d_goldeneye_ep_8wq18/repo/src/prettytable/prettytable.py-571-            "end",
+47. /tmp/bugbash_feature-prettytable-cli_none_formatting-data_handling-bd5ecb6d_goldeneye_ep_8wq18/repo/src/prettytable/prettytable.py-572-            "max_width",
+48. --
+49. /tmp/bugbash_feature-prettytable-cli_none_formatting-data_handling-bd5ecb6d_goldeneye_ep_8wq18/repo/src/prettytable/prettytable.py-657-        except AssertionError:
+50. /tmp/bugbash_feature-prettytable-cli_none_formatting-data_handling-bd5ecb6d_goldeneye_ep_8wq18/repo/src/prettytable/prettytable.py-658-            msg = "Field names must be unique"
+51. /tmp/bugbash_feature-prettytable-cli_none_formatting-data_handling-bd5ecb6d_goldeneye_ep_8wq18/repo/src/prettytable/prettytable.py-659-            raise ValueError(msg)
+52. /tmp/bugbash_feature-prettytable-cli_none_formatting-data_handling-bd5ecb6d_goldeneye_ep_8wq18/repo/src/prettytable/prettytable.py-660-
+53. /tmp/bugbash_feature-prettytable-cli_none_formatting-data_handling-bd5ecb6d_goldeneye_ep_8wq18/repo/src/prettytable/prettytable.py:661:    def _validate_none_format(self, val):
+54. /tmp/bugbash_feature-prettytable-cli_none_formatting-data_handling-bd5ecb6d_goldeneye_ep_8wq18/repo/src/prettytable/prettytable.py-662-        try:
+55. /tmp/bugbash_feature-prettytable-cli_none_formatting-data_handling-bd5ecb6d_goldeneye_ep_8wq18/repo/src/prettytable/prettytable.py-663-            if val is not None:
+56. /tmp/bugbash_feature-prettytable-cli_none_formatting-data_handling-bd5ecb6d_goldeneye_ep_8wq18/repo/src/prettytable/prettytable.py-664-                assert isinstance(val, str)
+57. /tmp/bugbash_feature-prettytable-cli_none_formatting-data_handling-bd5ecb6d_goldeneye_ep_8wq18/repo/src/prettytable/prettytable.py-665-        except AssertionError:
+58. --
+59. /tmp/bugbash_feature-prettytable-cli_none_formatting-data_handling-bd5ecb6d_goldeneye_ep_8wq18/repo/src/prettytable/prettytable.py-800-        self._validate_option("xhtml", val)
+60. /tmp/bugbash_feature-prettytable-cli_none_formatting-data_handling-bd5ecb6d_goldeneye_ep_8wq18/repo/src/prettytable/prettytable.py-801-        self._xhtml = val
+61. /tmp/bugbash_feature-prettytable-cli_none_formatting-data_handling-bd5ecb6d_goldeneye_ep_8wq18/repo/src/prettytable/prettytable.py-802-
+62. /tmp/bugbash_feature-prettytable-cli_none_formatting-data_handling-bd5ecb6d_goldeneye_ep_8wq18/repo/src/prettytable/prettytable.py-803-    @property
+63. /tmp/bugbash_feature-prettytable-cli_none_formatting-data_handling-bd5ecb6d_goldeneye_ep_8wq18/repo/src/prettytable/prettytable.py:804:    def none_format(self) -> dict[str, str | None]:
+64. /tmp/bugbash_feature-prettytable-cli_none_formatting-data_handling-bd5ecb6d_goldeneye_ep_8wq18/repo/src/prettytable/prettytable.py:805:        return self._none_format
+65. /tmp/bugbash_feature-prettytable-cli_none_formatting-data_handling-bd5ecb6d_goldeneye_ep_8wq18/repo/src/prettytable/prettytable.py-806-
+66. /tmp/bugbash_feature-prettytable-cli_none_formatting-data_handling-bd5ecb6d_goldeneye_ep_8wq18/repo/src/prettytable/prettytable.py:807:    @none_format.setter
+67. /tmp/bugbash_feature-prettytable-cli_none_formatting-data_handling-bd5ecb6d_goldeneye_ep_8wq18/repo/src/prettytable/prettytable.py:808:    def none_format(self, val: str | dict[str, str | None] | None):
+68. /tmp/bugbash_feature-prettytable-cli_none_formatting-data_handling-bd5ecb6d_goldeneye_ep_8wq18/repo/src/prettytable/prettytable.py-809-        """Representation of None values:
+69. /tmp/bugbash_feature-prettytable-cli_none_formatting-data_handling-bd5ecb6d_goldeneye_ep_8wq18/repo/src/prettytable/prettytable.py-810-
+70. /tmp/bugbash_feature-prettytable-cli_none_formatting-data_handling-bd5ecb6d_goldeneye_ep_8wq18/repo/src/prettytable/prettytable.py-811-        Arguments:
+71. /tmp/bugbash_feature-prettytable-cli_none_formatting-data_handling-bd5ecb6d_goldeneye_ep_8wq18/repo/src/prettytable/prettytable.py-812-
+72. /tmp/bugbash_feature-prettytable-cli_none_formatting-data_handling-bd5ecb6d_goldeneye_ep_8wq18/repo/src/prettytable/prettytable.py-813-        val - The alternative representation to be used for None values
+73. /tmp/bugbash_feature-prettytable-cli_none_formatting-data_handling-bd5ecb6d_goldeneye_ep_8wq18/repo/src/prettytable/prettytable.py-814-        """
+74. /tmp/bugbash_feature-prettytable-cli_none_formatting-data_handling-bd5ecb6d_goldeneye_ep_8wq18/repo/src/prettytable/prettytable.py-815-        if isinstance(val, str):
+75. /tmp/bugbash_feature-prettytable-cli_none_formatting-data_handling-bd5ecb6d_goldeneye_ep_8wq18/repo/src/prettytable/prettytable.py-816-            for field in self._field_names:
+76. /tmp/bugbash_feature-prettytable-cli_none_formatting-data_handling-bd5ecb6d_goldeneye_ep_8wq18/repo/src/prettytable/prettytable.py:817:                self._none_format[field] = None
+77. /tmp/bugbash_feature-prettytable-cli_none_formatting-data_handling-bd5ecb6d_goldeneye_ep_8wq18/repo/src/prettytable/prettytable.py:818:            self._validate_none_format(val)
+78. /tmp/bugbash_feature-prettytable-cli_none_formatting-data_handling-bd5ecb6d_goldeneye_ep_8wq18/repo/src/prettytable/prettytable.py-819-            for field in self._field_names:
+79. /tmp/bugbash_feature-prettytable-cli_none_formatting-data_handling-bd5ecb6d_goldeneye_ep_8wq18/repo/src/prettytable/prettytable.py:820:                self._none_format[field] = val
+80. /tmp/bugbash_feature-prettytable-cli_none_formatting-data_handling-bd5ecb6d_goldeneye_ep_8wq18/repo/src/prettytable/prettytable.py-821-        elif isinstance(val, dict) and val:
+81. /tmp/bugbash_feature-prettytable-cli_none_formatting-data_handling-bd5ecb6d_goldeneye_ep_8wq18/repo/src/prettytable/prettytable.py-822-            for field, fval in val.items():
+82. /tmp/bugbash_feature-prettytable-cli_none_formatting-data_handling-bd5ecb6d_goldeneye_ep_8wq18/repo/src/prettytable/prettytable.py:823:                self._validate_none_format(fval)
+83. /tmp/bugbash_feature-prettytable-cli_none_formatting-data_handling-bd5ecb6d_goldeneye_ep_8wq18/repo/src/prettytable/prettytable.py:824:                self._none_format[field] = fval
+84. /tmp/bugbash_feature-prettytable-cli_none_formatting-data_handling-bd5ecb6d_goldeneye_ep_8wq18/repo/src/prettytable/prettytable.py-825-        else:
+85. /tmp/bugbash_feature-prettytable-cli_none_formatting-data_handling-bd5ecb6d_goldeneye_ep_8wq18/repo/src/prettytable/prettytable.py:826:            self._none_format.clear()
+86. /tmp/bugbash_feature-prettytable-cli_none_formatting-data_handling-bd5ecb6d_goldeneye_ep_8wq18/repo/src/prettytable/prettytable.py-827-
+87. /tmp/bugbash_feature-prettytable-cli_none_formatting-data_handling-bd5ecb6d_goldeneye_ep_8wq18/repo/src/prettytable/prettytable.py-828-    @property
+88. /tmp/bugbash_feature-prettytable-cli_none_formatting-data_handling-bd5ecb6d_goldeneye_ep_8wq18/repo/src/prettytable/prettytable.py-829-    def field_names(self) -> list[str]:
+89. /tmp/bugbash_feature-prettytable-cli_none_formatting-data_handling-bd5ecb6d_goldeneye_ep_8wq18/repo/src/prettytable/prettytable.py-830-        """List or tuple of field names
+90. --
+91. /tmp/bugbash_feature-prettytable-cli_none_formatting-data_handling-bd5ecb6d_goldeneye_ep_8wq18/repo/src/prettytable/prettytable.py-1279-
+92. /tmp/bugbash_feature-prettytable-cli_none_formatting-data_handling-bd5ecb6d_goldeneye_ep_8wq18/repo/src/prettytable/prettytable.py-1280-    def _remove_custom_format_callback(self, field_name, old_value, new_value):
+93. /tmp/bugbash_feature-prettytable-cli_none_formatting-data_handling-bd5ecb6d_goldeneye_ep_8wq18/repo/src/prettytable/prettytable.py-1281-        """Callback to remove custom format when a field is removed from format dicts.
+94. /tmp/bugbash_feature-prettytable-cli_none_formatting-data_handling-bd5ecb6d_goldeneye_ep_8wq18/repo/src/prettytable/prettytable.py-1282-
+95. /tmp/bugbash_feature-prettytable-cli_none_formatting-data_handling-bd5ecb6d_goldeneye_ep_8wq18/repo/src/prettytable/prettytable.py:1283:        This callback is triggered when a field is removed from _none_format,
+96. /tmp/bugbash_feature-prettytable-cli_none_formatting-data_handling-bd5ecb6d_goldeneye_ep_8wq18/repo/src/prettytable/prettytable.py-1284-        _int_format, or _float_format dictionaries, and removes the corresponding
+97. /tmp/bugbash_feature-prettytable-cli_none_formatting-data_handling-bd5ecb6d_goldeneye_ep_8wq18/repo/src/prettytable/prettytable.py-1285-        entry from _custom_format if it exists.
+98. /tmp/bugbash_feature-prettytable-cli_none_formatting-data_handling-bd5ecb6d_goldeneye_ep_8wq18/repo/src/prettytable/prettytable.py-1286-
+99. /tmp/bugbash_feature-prettytable-cli_none_formatting-data_handling-bd5ecb6d_goldeneye_ep_8wq18/repo/src/prettytable/prettytable.py-1287-        Arguments:
+100. --
+101. /tmp/bugbash_feature-prettytable-cli_none_formatting-data_handling-bd5ecb6d_goldeneye_ep_8wq18/repo/src/prettytable/prettytable.py-1296-        """Callback to remove std formats when a field is removed from custom_format.
+102. /tmp/bugbash_feature-prettytable-cli_none_formatting-data_handling-bd5ecb6d_goldeneye_ep_8wq18/repo/src/prettytable/prettytable.py-1297-
+103. /tmp/bugbash_feature-prettytable-cli_none_formatting-data_handling-bd5ecb6d_goldeneye_ep_8wq18/repo/src/prettytable/prettytable.py-1298-        This callback is triggered when a field is removed from _custom_format
+104. /tmp/bugbash_feature-prettytable-cli_none_formatting-data_handling-bd5ecb6d_goldeneye_ep_8wq18/repo/src/prettytable/prettytable.py-1299-        dictionary, and removes the corresponding entries from _float_format,
+105. /tmp/bugbash_feature-prettytable-cli_none_formatting-data_handling-bd5ecb6d_goldeneye_ep_8wq18/repo/src/prettytable/prettytable.py:1300:        _int_format, and _none_format if they exist.
+106. /tmp/bugbash_feature-prettytable-cli_none_formatting-data_handling-bd5ecb6d_goldeneye_ep_8wq18/repo/src/prettytable/prettytable.py-1301-
+107. /tmp/bugbash_feature-prettytable-cli_none_formatting-data_handling-bd5ecb6d_goldeneye_ep_8wq18/repo/src/prettytable/prettytable.py-1302-        Arguments:
+108. /tmp/bugbash_feature-prettytable-cli_none_formatting-data_handling-bd5ecb6d_goldeneye_ep_8wq18/repo/src/prettytable/prettytable.py-1303-            field_name: Name of the field being removed
+109. /tmp/bugbash_feature-prettytable-cli_none_formatting-data_handling-bd5ecb6d_goldeneye_ep_8wq18/repo/src/prettytable/prettytable.py-1304-            old_value: Previous value (unused)
+110. --
+111. /tmp/bugbash_feature-prettytable-cli_none_formatting-data_handling-bd5ecb6d_goldeneye_ep_8wq18/repo/src/prettytable/prettytable.py-1307-        if field_name in self._float_format:
+112. /tmp/bugbash_feature-prettytable-cli_none_formatting-data_handling-bd5ecb6d_goldeneye_ep_8wq18/repo/src/prettytable/prettytable.py-1308-            del self._float_format[field_name]
+113. /tmp/bugbash_feature-prettytable-cli_none_formatting-data_handling-bd5ecb6d_goldeneye_ep_8wq18/repo/src/prettytable/prettytable.py-1309-        if field_name in self._int_format:
+114. /tmp/bugbash_feature-prettytable-cli_none_formatting-data_handling-bd5ecb6d_goldeneye_ep_8wq18/repo/src/prettytable/prettytable.py-1310-            del self._int_format[field_name]
+115. /tmp/bugbash_feature-prettytable-cli_none_formatting-data_handling-bd5ecb6d_goldeneye_ep_8wq18/repo/src/prettytable/prettytable.py:1311:        if field_name in self._none_format:
+116. /tmp/bugbash_feature-prettytable-cli_none_formatting-data_handling-bd5ecb6d_goldeneye_ep_8wq18/repo/src/prettytable/prettytable.py:1312:            del self._none_format[field_name]
+117. /tmp/bugbash_feature-prettytable-cli_none_formatting-data_handling-bd5ecb6d_goldeneye_ep_8wq18/repo/src/prettytable/prettytable.py-1313-
+118. /tmp/bugbash_feature-prettytable-cli_none_formatting-data_handling-bd5ecb6d_goldeneye_ep_8wq18/repo/src/prettytable/prettytable.py-1314-    @property
+119. /tmp/bugbash_feature-prettytable-cli_none_formatting-data_handling-bd5ecb6d_goldeneye_ep_8wq18/repo/src/prettytable/prettytable.py-1315-    def custom_format(self) -> dict[str, Callable[[str, Any], str]]:
+120. /tmp/bugbash_feature-prettytable-cli_none_formatting-data_handling-bd5ecb6d_goldeneye_ep_8wq18/repo/src/prettytable/prettytable.py-1316-        """Controls formatting of any column using callable
+121. --
+122. /tmp/bugbash_feature-prettytable-cli_none_formatting-data_handling-bd5ecb6d_goldeneye_ep_8wq18/repo/src/prettytable/prettytable.py-2092-    # MISC PRIVATE METHODS       #
+123. /tmp/bugbash_feature-prettytable-cli_none_formatting-data_handling-bd5ecb6d_goldeneye_ep_8wq18/repo/src/prettytable/prettytable.py-2093-    ##############################
+124. /tmp/bugbash_feature-prettytable-cli_none_formatting-data_handling-bd5ecb6d_goldeneye_ep_8wq18/repo/src/prettytable/prettytable.py-2094-
+125. /tmp/bugbash_feature-prettytable-cli_none_formatting-data_handling-bd5ecb6d_goldeneye_ep_8wq18/repo/src/prettytable/prettytable.py-2095-    def _format_value(self, field: str, value: Any) -> str:
+126. /tmp/bugbash_feature-prettytable-cli_none_formatting-data_handling-bd5ecb6d_goldeneye_ep_8wq18/repo/src/prettytable/prettytable.py:2096:        # Handle None values with none_format early for consistent formatting
+127. /tmp/bugbash_feature-prettytable-cli_none_formatting-data_handling-bd5ecb6d_goldeneye_ep_8wq18/repo/src/prettytable/prettytable.py-2097-        if value is None:
+128. /tmp/bugbash_feature-prettytable-cli_none_formatting-data_handling-bd5ecb6d_goldeneye_ep_8wq18/repo/src/prettytable/prettytable.py:2098:            none_val = self._none_format.get(field)
+129. /tmp/bugbash_feature-prettytable-cli_none_formatting-data_handling-bd5ecb6d_goldeneye_ep_8wq18/repo/src/prettytable/prettytable.py-2099-            if none_val is not None:
+
+[Output truncated. Use view_range=[130, ...] to continue reading. File has at least 133 lines.]
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 32s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-prettytable-cli_none_formatting-data_handling-bd5ecb6d_goldeneye_ep_8wq18/repo/src/prettytable/prettytable.py.**
+
+/tmp/bugbash_feature-prettytable-cli_none_formatting-data_handling-bd5ecb6d_goldeneye_ep_8wq18/repo/src/prettytable/prettytable.py (lines 780-860)
+
+<details>
+<summary>81 lines</summary>
+
+```
+780.             raise TypeError(msg)
+781. 
+782.     ##############################
+783.     # ATTRIBUTE MANAGEMENT       #
+784.     ##############################
+785.     @property
+786.     def rows(self) -> list[RowType]:
+787.         return self._rows[:]
+788. 
+789.     @property
+790.     def dividers(self) -> list[bool]:
+791.         return self._dividers[:]
+792. 
+793.     @property
+794.     def xhtml(self) -> bool:
+795.         """Print <br/> tags if True, <br> tags if False"""
+796.         return self._xhtml
+797. 
+798.     @xhtml.setter
+799.     def xhtml(self, val: bool) -> None:
+800.         self._validate_option("xhtml", val)
+801.         self._xhtml = val
+802. 
+803.     @property
+804.     def none_format(self) -> dict[str, str | None]:
+805.         return self._none_format
+806. 
+807.     @none_format.setter
+808.     def none_format(self, val: str | dict[str, str | None] | None):
+809.         """Representation of None values:
+810. 
+811.         Arguments:
+812. 
+813.         val - The alternative representation to be used for None values
+814.         """
+815.         if isinstance(val, str):
+816.             for field in self._field_names:
+817.                 self._none_format[field] = None
+818.             self._validate_none_format(val)
+819.             for field in self._field_names:
+820.                 self._none_format[field] = val
+821.         elif isinstance(val, dict) and val:
+822.             for field, fval in val.items():
+823.                 self._validate_none_format(fval)
+824.                 self._none_format[field] = fval
+825.         else:
+826.             self._none_format.clear()
+827. 
+828.     @property
+829.     def field_names(self) -> list[str]:
+830.         """List or tuple of field names
+831. 
+832.         When setting field_names, if there are already field names the new list
+833.         of field names must be the same length. Columns are renamed and row data
+834.         remains unchanged."""
+835.         return self._field_names
+836. 
+837.     @field_names.setter
+838.     def field_names(self, val: Sequence[Any]) -> None:
+839.         val = cast("list[str]", [str(x) for x in val])
+840.         self._validate_option("field_names", val)
+841.         old_names = None
+842.         if self._field_names:
+843.             old_names = self._field_names[:]
+844.         self._field_names = val
+845. 
+846.         self._column_specific_args()
+847. 
+848.         if self._align and old_names:
+849.             for old_name, new_name in zip(old_names, val):
+850.                 self._align[new_name] = self._align[old_name]
+851.             for old_name in old_names:
+852.                 if old_name not in self._align:
+853.                     self._align.pop(old_name)
+854.         elif self._align:
+855.             for field_name in self._field_names:
+856.                 self._align[field_name] = self._align[BASE_ALIGN_VALUE]
+857.         else:
+858.             self.align = "c"
+859.         if self._valign and old_names:
+860.             for old_name, new_name in zip(old_names, val):
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 32s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-prettytable-cli_none_formatting-data_handling-bd5ecb6d_goldeneye_ep_8wq18/repo/src/prettytable/prettytable.py.**
+
+/tmp/bugbash_feature-prettytable-cli_none_formatting-data_handling-bd5ecb6d_goldeneye_ep_8wq18/repo/src/prettytable/prettytable.py (lines 2060-2145)
+
+<details>
+<summary>86 lines</summary>
+
+```
+2060.             }
+2061.         return stats
+2062. 
+2063.     def get_formatted_string(self, out_format: str = "text", **kwargs) -> str:
+2064.         """Return string representation of specified format of table in current state.
+2065. 
+2066.         Arguments:
+2067.         out_format - resulting table format
+2068.         kwargs - passed through to function that performs formatting
+2069.         """
+2070.         if out_format == "text":
+2071.             return self.get_string(**kwargs)
+2072.         if out_format == "html":
+2073.             return self.get_html_string(**kwargs)
+2074.         if out_format == "json":
+2075.             return self.get_json_string(**kwargs)
+2076.         if out_format == "csv":
+2077.             return self.get_csv_string(**kwargs)
+2078.         if out_format == "latex":
+2079.             return self.get_latex_string(**kwargs)
+2080.         if out_format == "mediawiki":
+2081.             return self.get_mediawiki_string(**kwargs)
+2082.         if out_format == "rst":
+2083.             return self.get_rst_string(**kwargs)
+2084. 
+2085.         msg = (
+2086.             f"Invalid format {out_format}. "
+2087.             "Must be one of: text, html, json, csv, latex, mediawiki or rst"
+2088.         )
+2089.         raise ValueError(msg)
+2090. 
+2091.     ##############################
+2092.     # MISC PRIVATE METHODS       #
+2093.     ##############################
+2094. 
+2095.     def _format_value(self, field: str, value: Any) -> str:
+2096.         # Handle None values with none_format early for consistent formatting
+2097.         if value is None:
+2098.             none_val = self._none_format.get(field)
+2099.             if none_val is not None:
+2100.                 return none_val
+2101. 
+2102.         if isinstance(value, int) and not isinstance(value, bool) and field in self._int_format:
+2103.             return (f"%{self._int_format[field]}d") % value
+2104.         elif isinstance(value, float) and field in self._float_format:
+2105.             return (f"%{self._float_format[field]}f") % value
+2106. 
+2107.         formatter = self._custom_format.get(field, (lambda f, v: str(v)))
+2108.         return formatter(field, value)
+2109. 
+2110.     def _compute_table_width(self, options) -> int:
+2111.         if options["vrules"] == VRuleStyle.FRAME:
+2112.             table_width = 2
+2113.         elif options["vrules"] == VRuleStyle.ALL:
+2114.             table_width = 1
+2115.         else:
+2116.             table_width = 0
+2117.         per_col_padding = sum(self._get_padding_widths(options))
+2118.         for index, fieldname in enumerate(self.field_names):
+2119.             if not options["fields"] or (
+2120.                 options["fields"] and fieldname in options["fields"]
+2121.             ):
+2122.                 table_width += self._widths[index] + per_col_padding + 1
+2123.         return table_width
+2124. 
+2125.     def _compute_widths(self, rows: list[list[str]], options: OptionsType) -> None:
+2126.         if options["header"] and options["use_header_width"]:
+2127.             widths = [_get_size(field)[0] for field in self._field_names]
+2128.         else:
+2129.             widths = len(self.field_names) * [0]
+2130. 
+2131.         for row in rows:
+2132.             for index, value in enumerate(row):
+2133.                 fieldname = self.field_names[index]
+2134.                 if fieldname in self.max_width:
+2135.                     widths[index] = max(
+2136.                         widths[index],
+2137.                         min(_get_size(value)[0], self.max_width[fieldname]),
+2138.                     )
+2139.                 else:
+2140.                     widths[index] = max(widths[index], _get_size(value)[0])
+2141.                 if fieldname in self.min_width:
+2142.                     widths[index] = max(widths[index], self.min_width[fieldname])
+2143. 
+2144.                 if self._style == TableStyle.MARKDOWN:
+2145.                     # Markdown needs at least one hyphen in the divider
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 44s</sub>
+
+### 💬 Copilot
+
+I found the regression point: the formatter now only catches actual `None` objects, not cells whose rendered value becomes `"None"`. I’m tightening that path without touching unrelated formatting logic.
+
+---
+
+<sub>⏱️ 46s</sub>
+
+### ✅ `bash`
+
+**Run targeted failing test**
+
+$ cd /tmp/bugbash_feature-prettytable-cli_none_formatting-data_handling-bd5ecb6d_goldeneye_ep_8wq18/repo && docker exec bugbash-b8c43044 bash -lc 'cd /repo && python3 -m pytest tests/test_prettytable.py::TestNoneOption::test_replace_none_all -xvs'
+
+<details>
+<summary>39 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.10.20, pytest-9.0.3, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+plugins: cov-7.1.0, lazy-fixtures-1.4.0
+collecting ... collected 1 item
+
+tests/test_prettytable.py::TestNoneOption::test_replace_none_all FAILED
+
+=================================== FAILURES ===================================
+_____________________ TestNoneOption.test_replace_none_all _____________________
+
+self = <test_prettytable.TestNoneOption object at 0x7c6a36199870>
+
+        def test_replace_none_all(self) -> None:
+            table = PrettyTable(
+                ["Field 1", "Field 2", "Field 3", "Field 4"], none_format="N/A"
+            )
+            table.add_row(["value 1", None, "None", ""])
+>           assert table.get_string().strip() == """
+    +---------+---------+---------+---------+
+    | Field 1 | Field 2 | Field 3 | Field 4 |
+    +---------+---------+---------+---------+
+    | value 1 |   N/A   |   N/A   |         |
+    +---------+---------+---------+---------+
+    """.strip()
+E   AssertionError: assert '+---------+-...--+---------+' == '+---------+-...--+---------+'
+E     
+E       +---------+---------+---------+---------+
+E       | Field 1 | Field 2 | Field 3 | Field 4 |
+E       +---------+---------+---------+---------+
+E     - | value 1 |   N/A   |   N/A   |         |
+E     ?                          ^^^
+E     + | value 1 |   N/A   |   None  |         |
+E     ?                          ^^^
+E       +---------+---------+---------+---------+
+
+tests/test_prettytable.py:79: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_prettytable.py::TestNoneOption::test_replace_none_all - Ass...
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+============================== 1 failed in 0.06s ===============================
+<exited with exit code 1>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 10s</sub>
+
+### ✅ `apply_patch`
+
+<details>
+<summary>Arguments</summary>
+
+```json
+"*** Begin Patch\n*** Update File: /tmp/bugbash_feature-prettytable-cli_none_formatting-data_handling-bd5ecb6d_goldeneye_ep_8wq18/repo/src/prettytable/prettytable.py\n@@\n     def _format_value(self, field: str, value: Any) -> str:\n-        # Handle None values with none_format early for consistent formatting\n-        if value is None:\n-            none_val = self._none_format.get(field)\n-            if none_val is not None:\n-                return none_val\n-\n-        if isinstance(value, int) and not isinstance(value, bool) and field in self._int_format:\n-            return (f\"%{self._int_format[field]}d\") % value\n-        elif isinstance(value, float) and field in self._float_format:\n-            return (f\"%{self._float_format[field]}f\") % value\n-\n-        formatter = self._custom_format.get(field, (lambda f, v: str(v)))\n-        return formatter(field, value)\n+        # Keep none_format compatible with both actual None values and cells that\n+        # stringify to \"None\" (for example, CSV-imported placeholders).\n+        none_val = self._none_format.get(field)\n+        if none_val is not None and value is None:\n+            return none_val\n+\n+        if (\n+            isinstance(value, int)\n+            and not isinstance(value, bool)\n+            and field in self._int_format\n+        ):\n+            formatted_value = (f\"%{self._int_format[field]}d\") % value\n+        elif isinstance(value, float) and field in self._float_format:\n+            formatted_value = (f\"%{self._float_format[field]}f\") % value\n+        else:\n+            formatter = self._custom_format.get(field, (lambda f, v: str(v)))\n+            formatted_value = formatter(field, value)\n+\n+        if none_val is not None and formatted_value == \"None\":\n+            return none_val\n+        return formatted_value\n*** End Patch\n"
+```
+
+</details>
+
+```
+Modified 1 file(s): /tmp/bugbash_feature-prettytable-cli_none_formatting-data_handling-bd5ecb6d_goldeneye_ep_8wq18/repo/src/prettytable/prettytable.py
+```
+
+
+---
+
+<sub>⏱️ 1m 16s</sub>
+
+### 💬 Copilot
+
+The fix is in; I’m running the table suite end-to-end to make sure the behavior is restored cleanly.
+
+---
+
+<sub>⏱️ 1m 18s</sub>
+
+### ✅ `bash`
+
+**Run targeted and full test suite**
+
+$ cd /tmp/bugbash_feature-prettytable-cli_none_formatting-data_handling-bd5ecb6d_goldeneye_ep_8wq18/repo && docker exec bugbash-b8c43044 bash -lc 'cd /repo && python3 -m pytest tests/test_prettytable.py::TestNoneOption::test_replace_none_all -xvs && python3 -m pytest -q'
+
+<details>
+<summary>16 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.10.20, pytest-9.0.3, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+plugins: cov-7.1.0, lazy-fixtures-1.4.0
+collecting ... collected 1 item
+
+tests/test_prettytable.py::TestNoneOption::test_replace_none_all PASSED
+
+============================== 1 passed in 0.02s ===============================
+........................................................................ [ 21%]
+........................................................................ [ 43%]
+........................................................................ [ 64%]
+........................................................................ [ 86%]
+..............................................                           [100%]
+334 passed in 0.61s
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 24s</sub>
+
+### ✅ `bash`
+
+**Show final patch**
+
+$ cd /tmp/bugbash_feature-prettytable-cli_none_formatting-data_handling-bd5ecb6d_goldeneye_ep_8wq18/repo && git --no-pager diff -- src/prettytable/prettytable.py
+
+<details>
+<summary>41 lines</summary>
+
+```diff
+diff --git a/src/prettytable/prettytable.py b/src/prettytable/prettytable.py
+index 7e1ddc5..e029c9f 100644
+--- a/src/prettytable/prettytable.py
++++ b/src/prettytable/prettytable.py
+@@ -2093,19 +2093,27 @@ class PrettyTable:
+     ##############################
+ 
+     def _format_value(self, field: str, value: Any) -> str:
+-        # Handle None values with none_format early for consistent formatting
+-        if value is None:
+-            none_val = self._none_format.get(field)
+-            if none_val is not None:
+-                return none_val
+-
+-        if isinstance(value, int) and not isinstance(value, bool) and field in self._int_format:
+-            return (f"%{self._int_format[field]}d") % value
++        # Keep none_format compatible with both actual None values and cells that
++        # stringify to "None" (for example, CSV-imported placeholders).
++        none_val = self._none_format.get(field)
++        if none_val is not None and value is None:
++            return none_val
++
++        if (
++            isinstance(value, int)
++            and not isinstance(value, bool)
++            and field in self._int_format
++        ):
++            formatted_value = (f"%{self._int_format[field]}d") % value
+         elif isinstance(value, float) and field in self._float_format:
+-            return (f"%{self._float_format[field]}f") % value
++            formatted_value = (f"%{self._float_format[field]}f") % value
++        else:
++            formatter = self._custom_format.get(field, (lambda f, v: str(v)))
++            formatted_value = formatter(field, value)
+ 
+-        formatter = self._custom_format.get(field, (lambda f, v: str(v)))
+-        return formatter(field, value)
++        if none_val is not None and formatted_value == "None":
++            return none_val
++        return formatted_value
+ 
+     def _compute_table_width(self, options) -> int:
+         if options["vrules"] == VRuleStyle.FRAME:
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 30s</sub>
+
+### 💬 Copilot
+
+Fixed the regression in `src/prettytable/prettytable.py`: `none_format` now replaces both actual `None` values and cells whose rendered value is `"None"`, so CSV-style placeholders are handled consistently again.
+
+---
+
+<sub>Generated by [GitHub Copilot CLI](https://github.com/features/copilot/cli)</sub>
