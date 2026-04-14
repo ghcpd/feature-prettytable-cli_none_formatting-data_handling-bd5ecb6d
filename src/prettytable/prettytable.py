@@ -2093,8 +2093,8 @@ class PrettyTable:
     ##############################
 
     def _format_value(self, field: str, value: Any) -> str:
-        # Handle None values with none_format early for consistent formatting
-        if value is None:
+        # Treat literal None and CSV-style "None" consistently before other formatters.
+        if value is None or (isinstance(value, str) and value == "None"):
             none_val = self._none_format.get(field)
             if none_val is not None:
                 return none_val
